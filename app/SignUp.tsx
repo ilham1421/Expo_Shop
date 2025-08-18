@@ -1,13 +1,14 @@
-export const options = { headerShown: false };
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
-    Image,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 export default function SignUp() {
@@ -21,9 +22,19 @@ export default function SignUp() {
     setEmailValid(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text));
   };
 
+  const handleSignUp = async () => {
+    if (!name || !email || !password || !emailValid) {
+      Alert.alert("Error", "Please fill all fields with valid data.");
+      return;
+    }
+    const user = { name, email, password };
+    await AsyncStorage.setItem("user", JSON.stringify(user));
+    Alert.alert("Sign up successful!", "Please login.");
+    router.push("/Login");
+  };
+
   return (
     <View style={styles.container}>
-      {/* Arrow di atas judul signup dihapus */}
       <Text style={styles.title}>Sign up</Text>
       <View style={styles.inputBox}>
         <TextInput
@@ -45,8 +56,7 @@ export default function SignUp() {
         />
         {email.length > 0 && (
           <Text style={[styles.check, { color: emailValid ? "green" : "red" }]}>
-            {" "}
-            {emailValid ? "✓" : "✗"}{" "}
+            {emailValid ? "✓" : "✗"}
           </Text>
         )}
       </View>
@@ -66,7 +76,7 @@ export default function SignUp() {
           <Text style={styles.arrow}>→</Text>
         </TouchableOpacity>
       </View>
-      <TouchableOpacity style={styles.button}>
+      <TouchableOpacity style={styles.button} onPress={handleSignUp}>
         <Text style={styles.buttonText}>SIGN UP</Text>
       </TouchableOpacity>
       <Text style={styles.socialText}>Or sign up with social account</Text>
@@ -135,3 +145,4 @@ const styles = StyleSheet.create({
   },
   socialIcon: { width: 32, height: 32 },
 });
+// ...existing code...
